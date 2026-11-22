@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """뮤징 디자인 루프 게이트.
 
-mark    PostToolUse 훅: 디자인 파일 수정을 '검증 대기'로 기록
-stop    Stop 훅: 마지막 수정 이후 PASS가 없으면 종료를 막음
+mark    PostToolUse 훅: 디자인 파일 수정을 '검증 대기'로 기록하고 고친 세션을 owners에 남김
+        (Bash는 git 스캔으로 새로 바뀐 파일을 그 세션 것으로 기록)
+stop    Stop 훅: 이 세션이 고친 파일 중 마지막 수정 이후 PASS가 없는 게 있으면 종료를 막음
+        (다른 세션이나 세션 밖에서 고친 파일로는 막지 않음)
 record  musing-designer가 판정 기록. PASS·SKIP은 --files로 넘긴 파일만 대기에서 푼다
         (다른 세션이 같은 저장소에서 작업 중이어도 그 세션의 대기를 지우지 않게).
         SKIP은 사용자가 명시적으로 검증을 건너뛰라고 했을 때만, --summary에 사용자 지시를 적어 기록
@@ -29,15 +31,18 @@ REVIEW_TIMEOUT = 30 * 60  # 디자이너 라운드가 이보다 오래 걸리면
 
 
 def _load_pending() -> dict:
-    """{"files": {경로: 마지막 수정 시각}, "stop_blocks": n}"""
+    """{"files": {경로: 마지막 수정 시각}, "owners": {경로: 세션 ID}, "stop_blocks": {세션 ID: n}}"""
     try:
         p = json.loads(PENDING.read_text())
     except (OSError, ValueError):
-        return {"files": {}}
+        p = {}
     if isinstance(p.get("files"), list):  # 예전 형식: 파일 목록 + 전체 last_edit 하나
         p["files"] = {f: p.get("last_edit", 0) for f in p["files"]}
     p.pop("last_edit", None)
     p.setdefault("files", {})
+    p.setdefault("owners", {})
+    if not isinstance(p.get("stop_blocks"), dict):  # 예전 형식: 모든 세션이 나눠 쓰던 숫자 하나
+        p["stop_blocks"] = {}
     return p
 
 
@@ -62,8 +67,9 @@ def _cleared_at() -> dict:
     return cleared
 
 
-def _scan() -> dict:
-    """Edit/Write 훅을 거치지 않은 수정(Bash 등)도 잡기 위해 git 작업 트리를 스캔해 대기 목록에 합친다."""
+def _scan(owner: str | None = None) -> dict:
+    """Edit/Write 훅을 거치지 않은 수정(Bash 등)도 잡기 위해 git 작업 트리를 스캔해 대기 목록에 합친다.
+    owner가 있으면 새로 잡힌 파일을 그 세션이 고친 것으로 기록한다."""
     import subprocess
 
     p = _load_pending()
@@ -83,9 +89,10 @@ def _scan() -> dict:
         mtime = f.stat().st_mtime
         if mtime > cleared.get(rel, 0) and mtime > p["files"].get(rel, 0):
             p["files"][rel] = mtime
+            if owner:
+                p["owners"][rel] = owner
             changed = True
     if changed:
-        p.setdefault("stop_blocks", 0)
         _save_pending(p)
     return p
 
@@ -100,13 +107,19 @@ def _rel(path: str) -> str | None:
 
 def cmd_mark() -> None:
     data = json.load(sys.stdin)
+    sid = data.get("session_id")
+    if data.get("tool_name") == "Bash":
+        _scan(owner=sid)
+        return
     rel = _rel((data.get("tool_input") or {}).get("file_path", ""))
     if not rel:
         return
     p = _load_pending()
     first = not p["files"]
     p["files"][rel] = time.time()
-    p["stop_blocks"] = 0
+    if sid:
+        p["owners"][rel] = sid
+        p["stop_blocks"].pop(sid, None)
     _save_pending(p)
     if first:
         print(json.dumps({"hookSpecificOutput": {
@@ -132,23 +145,24 @@ def cmd_start_round(args) -> None:
 
 
 def cmd_stop() -> None:
-    json.load(sys.stdin)
+    sid = json.load(sys.stdin).get("session_id")
     if _in_review():
         return  # 디자이너 라운드가 돌고 있는 동안은 기다릴 수 있게 통과
     p = _scan()
-    if not p["files"]:
+    mine = sorted(f for f in p["files"] if p["owners"].get(f) == sid)
+    if not mine:
         return
-    blocks = p.get("stop_blocks", 0)
+    blocks = p["stop_blocks"].get(sid, 0)
     if blocks >= MAX_STOP_BLOCKS:
         return  # 계속 막으면 세션이 끝나지 않으므로 통과시키되 대기 상태는 남긴다
-    p["stop_blocks"] = blocks + 1
+    p["stop_blocks"][sid] = blocks + 1
     _save_pending(p)
     print(json.dumps({
         "decision": "block",
         "reason": (
-            f"[musing-design] 검증 안 된 디자인 변경이 있어요 ({len(p['files'])}개 파일, 종료 차단 {blocks + 1}/{MAX_STOP_BLOCKS}). "
+            f"[musing-design] 검증 안 된 디자인 변경이 있어요 ({len(mine)}개 파일, 종료 차단 {blocks + 1}/{MAX_STOP_BLOCKS}). "
             "musing-design 스킬 절차대로 musing-designer 루프를 PASS까지 돌리거나, 3라운드 후에도 실패하면 사용자에게 남은 FAIL을 보고하세요. "
-            f"대기 파일: {', '.join(sorted(p['files'])[:10])}"
+            f"대기 파일: {', '.join(mine[:10])}"
         ),
     }, ensure_ascii=False))
 
@@ -186,8 +200,9 @@ def cmd_record(args) -> None:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
     for f in cleared:
         p["files"].pop(f, None)
+        p["owners"].pop(f, None)
     if cleared:
-        p["stop_blocks"] = 0
+        p["stop_blocks"] = {}
     _save_pending(p)
     rest = sorted(p["files"])
     msg = f"{args.verdict} 기록: {len(cleared)}개 파일 대기 해제" if cleared else f"{args.verdict} 기록"

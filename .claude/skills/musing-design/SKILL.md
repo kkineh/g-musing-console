@@ -15,7 +15,7 @@ allowed-tools: Agent Bash Read Edit Write Glob Grep
 
 `src/app/**`, `src/components/**`의 `.tsx`·`.css` 변경 (`app/`의 `.ts`는 서버 액션·라우트라 제외).
 훅(`.claude/hooks/musing-design-gate.py mark`)이 이 경로의 수정을 "검증 대기"로 기록하고,
-PASS 없이 세션을 끝내려 하면 Stop 훅이 막는다.
+그 세션이 고친 파일을 PASS 없이 두고 끝내려 하면 Stop 훅이 막는다 (다른 세션이 고친 파일로는 막지 않는다).
 
 ## 절차
 
