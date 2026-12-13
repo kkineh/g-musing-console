@@ -52,7 +52,7 @@ const components: Components = {
   ),
   blockquote: (props) => (
     <blockquote
-      className="mb-4 rounded-xl bg-accent-soft px-5 py-4 text-body leading-[1.75]"
+      className="mb-4 rounded-xl border border-line bg-accent-soft px-5 py-4 text-body leading-[1.75] [&>:last-child]:mb-0"
       {...props}
     />
   ),
@@ -63,7 +63,7 @@ const components: Components = {
   ),
   th: (props) => (
     <th
-      className="bg-surface-2 px-3.5 py-2.5 text-left text-label font-semibold whitespace-nowrap text-text-2 first:rounded-tl-lg last:rounded-tr-lg"
+      className="bg-surface-3 px-3.5 py-2.5 text-left text-label font-semibold whitespace-nowrap text-text-2 first:rounded-tl-lg last:rounded-tr-lg"
       {...props}
     />
   ),
