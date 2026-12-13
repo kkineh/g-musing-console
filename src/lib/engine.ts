@@ -91,6 +91,14 @@ export class EngineError extends Error {
 
 const TIMEOUT_MS = 5 * 60 * 1000;
 
+/// `pnpm dev:debug`(ENGINE_DEBUG=1)일 때 엔진과 주고받은 것을 한 줄 JSON으로 서버 콘솔에 찍는다.
+function debugLog(requestId: string, startedAt: number, kind: string, data: unknown) {
+  if (process.env.ENGINE_DEBUG !== "1") return;
+  console.log(
+    `[engine] ${JSON.stringify({ requestId, t: Date.now() - startedAt, kind, data })}`,
+  );
+}
+
 export async function runEngine(
   req: EngineRequest,
   onEvent?: (event: EngineEvent) => void,
@@ -100,6 +108,8 @@ export async function runEngine(
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const startedAt = Date.now();
+  debugLog(req.requestId, startedAt, "request", req);
 
   try {
     const res = await fetch(`${base}/process`, {
@@ -112,14 +122,22 @@ export async function runEngine(
       signal: controller.signal,
     });
 
+    debugLog(req.requestId, startedAt, "response", {
+      status: res.status,
+      contentType: res.headers.get("content-type"),
+    });
     if (!res.ok) {
       throw new EngineError(`엔진이 ${res.status}로 응답했습니다`, res.status);
     }
 
     if (onEvent && res.headers.get("content-type")?.includes("text/event-stream")) {
-      return readEventStream(res, onEvent);
+      return readEventStream(res, onEvent, (kind, data) =>
+        debugLog(req.requestId, startedAt, kind, data),
+      );
     }
-    return (await res.json()) as EngineResponse;
+    const body = (await res.json()) as EngineResponse;
+    debugLog(req.requestId, startedAt, "body", body);
+    return body;
   } catch (e) {
     if (e instanceof EngineError) throw e;
     if (e instanceof Error && e.name === "AbortError") {
@@ -136,6 +154,7 @@ export async function runEngine(
 async function readEventStream(
   res: Response,
   onEvent: (event: EngineEvent) => void,
+  log: (kind: string, data: unknown) => void,
 ): Promise<EngineResponse> {
   const reader = res.body?.getReader();
   if (!reader) throw new EngineError("엔진 응답 본문이 비어 있습니다");
@@ -143,6 +162,8 @@ async function readEventStream(
   const decoder = new TextDecoder();
   let buffer = "";
   let final: EngineResponse | null = null;
+  let sessionId: string | undefined;
+  const steps: TraceStep[] = [];
 
   for (;;) {
     const { done, value } = await reader.read();
@@ -154,19 +175,67 @@ async function readEventStream(
       const raw = buffer.slice(0, split);
       buffer = buffer.slice(split + 2);
 
-      const data = raw
-        .split("\n")
+      const lines = raw.split("\n");
+      const name = lines.find((l) => l.startsWith("event:"))?.slice(6).trim();
+      const data = lines
         .filter((l) => l.startsWith("data:"))
         .map((l) => l.slice(5).trim())
         .join("");
       if (!data) continue;
 
-      const event = JSON.parse(data) as EngineEvent;
-      onEvent(event);
-      if (event.kind === "result") final = event.response;
+      const payload = JSON.parse(data);
+      log(`sse:${name ?? "kind"}`, payload);
+
+      // event: 줄이 없으면 계약 문서의 kind 형식(목업 엔진)이다.
+      if (!name) {
+        const event = payload as EngineEvent;
+        onEvent(event);
+        if (event.kind === "result") final = event.response;
+        continue;
+      }
+
+      // musing_sonar의 이벤트 형식. 마지막에 한 번 result로 조립한다.
+      if (name === "connected") {
+        sessionId = payload.sessionId;
+      } else if (name === "trace") {
+        steps.push(payload);
+        onEvent({ kind: "step", step: payload });
+      } else if (name === "token") {
+        onEvent({ kind: "delta", text: payload.text });
+      } else if (name === "done") {
+        final = {
+          status: "done",
+          sessionId: sessionId ?? "",
+          type: payload.type,
+          answer: payload.answer,
+          references: payload.references,
+          trace: steps,
+          usage: payload.usage,
+        };
+        onEvent({ kind: "result", response: final });
+      } else if (name === "clarification") {
+        final = {
+          status: "waiting_input",
+          sessionId: sessionId ?? "",
+          type: payload.type,
+          questions: (payload.questions as Omit<PendingQuestion, "header">[]).map(
+            (q) => ({ ...q, header: q.question.slice(0, 20) }),
+          ),
+          trace: steps,
+        };
+        onEvent({ kind: "result", response: final });
+      } else if (name === "error") {
+        final = {
+          status: "failed",
+          sessionId: payload.sessionId || sessionId,
+          error: payload.error,
+        };
+        onEvent({ kind: "result", response: final });
+      }
     }
   }
 
+  log("stream-closed", { hasResult: Boolean(final) });
   if (!final) throw new EngineError("엔진이 결과 없이 연결을 닫았습니다");
   return final;
 }

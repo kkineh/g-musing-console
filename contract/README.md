@@ -58,6 +58,9 @@ function handle(req): z.infer<typeof EngineResponse> {
 
 협의가 끝나면 넣는다.
 
-- 스트리밍 (답변을 조금씩 흘려주기)
+- 스트리밍(SSE) — 엔진은 이미 SSE로 응답한다. 이벤트는 `docs/engine-contract.md`에 있고,
+  `engine.ts`에는 아직 반영되지 않았다
+- `requestId` — `/process`와 `/cancel` 요청에 쓰이지만 `engine.ts`의 입력에는 없다
+- 응답의 `type` — 엔진이 판별한 질의 유형
 - 첨부파일
 - 근거의 `explored` — 탐색했지만 안 쓴 경로
