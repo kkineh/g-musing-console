@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireMember } from "@/lib/auth";
+import { requireAdmin, requireMember } from "@/lib/auth";
 import { recordAudit } from "@/lib/admin";
 import { prisma } from "@/lib/db";
 import { cancelTurn } from "@/lib/runner";
@@ -68,6 +68,29 @@ export async function deleteChatAction(chatId: number): Promise<boolean> {
     data: { deletedAt: new Date() },
   });
   await recordAudit(me.id, "chat.delete", chat.publicId, chat.title ?? undefined);
+
+  revalidatePath("/history");
+  revalidatePath("/");
+  revalidatePath(`/c/${chat.publicId}`);
+  return true;
+}
+
+/// 삭제 표시만 걷는다. 관리자만 삭제된 대화를 볼 수 있으므로 복원도 관리자만 한다.
+export async function restoreChatAction(chatId: number): Promise<boolean> {
+  const me = await requireAdmin();
+  if (!Number.isInteger(chatId)) return false;
+
+  const chat = await prisma.chat.findUnique({
+    where: { id: chatId },
+    select: { publicId: true, title: true, deletedAt: true },
+  });
+  if (!chat || !chat.deletedAt) return false;
+
+  await prisma.chat.update({
+    where: { id: chatId },
+    data: { deletedAt: null },
+  });
+  await recordAudit(me.id, "chat.restore", chat.publicId, chat.title ?? undefined);
 
   revalidatePath("/history");
   revalidatePath("/");

@@ -75,6 +75,12 @@ export function HistoryList({
           highlight={query}
           isAdmin={isAdmin}
           canDelete={!row.deleted && (isAdmin || row.memberId === meId)}
+          canRestore={isAdmin && row.deleted}
+          onRestored={() =>
+            setRows((prev) =>
+              prev.map((r) => (r.id === row.id ? { ...r, deleted: false } : r)),
+            )
+          }
           onDeleted={() =>
             /// 관리자는 삭제된 대화도 보므로 행을 빼지 않고 표시만 바꾼다.
             setRows((prev) =>

@@ -4,6 +4,7 @@ import {
   resetPasswordAction,
   updateUserRoleAction,
 } from "../actions";
+import { ActionForm, SubmitButton } from "@/components/action-form";
 import { listMembers, recentAudit, roleLabel, ROLES } from "@/lib/admin";
 import { requireAdmin } from "@/lib/auth";
 import { formatDateTime } from "@/lib/format";
@@ -22,6 +23,7 @@ const AUDIT_LABEL: Record<string, string> = {
   "wiki.edit": "Wiki 수정",
   "wiki.restore": "Wiki 복원",
   "chat.delete": "대화 삭제",
+  "chat.restore": "대화 복원",
 };
 
 const ROLE_DETAIL_ACTIONS = new Set(["user.create", "user.role"]);
@@ -67,7 +69,7 @@ export default async function UsersPage() {
               <span>채점 {u._count.scores}건</span>
             </span>
 
-            <form action={updateUserRoleAction} className="flex items-center gap-2">
+            <ActionForm action={updateUserRoleAction} className="flex items-center gap-2">
               <input type="hidden" name="id" value={u.id} />
               <select
                 name="role"
@@ -80,15 +82,14 @@ export default async function UsersPage() {
                   </option>
                 ))}
               </select>
-              <button
-                type="submit"
-                className="cursor-pointer rounded-lg bg-surface-3 px-2.5 py-1.5 text-caption font-medium text-text-2 hover:bg-line hover:text-text"
+              <SubmitButton
+                className="rounded-lg bg-surface-3 px-2.5 py-1.5 text-caption font-medium text-text-2 hover:bg-line hover:text-text"
               >
                 변경
-              </button>
-            </form>
+              </SubmitButton>
+            </ActionForm>
 
-            <form action={resetPasswordAction} className="flex items-center gap-2">
+            <ActionForm action={resetPasswordAction} resetOnSuccess className="flex items-center gap-2">
               <input type="hidden" name="id" value={u.id} />
               <input
                 name="password"
@@ -98,33 +99,32 @@ export default async function UsersPage() {
                 autoComplete="new-password"
                 className="w-[128px] rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-caption outline-none focus:outline-2 focus:outline-accent-line"
               />
-              <button
-                type="submit"
-                className="cursor-pointer rounded-lg bg-surface-3 px-2.5 py-1.5 text-caption font-medium text-text-2 hover:bg-line hover:text-text"
+              <SubmitButton
+                className="rounded-lg bg-surface-3 px-2.5 py-1.5 text-caption font-medium text-text-2 hover:bg-line hover:text-text"
               >
                 재설정
-              </button>
-            </form>
+              </SubmitButton>
+            </ActionForm>
 
             <div className="w-[52px] shrink-0">
               {u.id !== me.id && u._count.chats === 0 && u._count.scores === 0 && (
-                <form action={deleteUserAction}>
+                <ActionForm action={deleteUserAction}>
                   <input type="hidden" name="id" value={u.id} />
-                  <button
-                    type="submit"
-                    className="cursor-pointer rounded-lg px-2.5 py-1.5 text-caption text-text-3 hover:bg-danger-soft hover:text-danger"
+                  <SubmitButton
+                    className="rounded-lg px-2.5 py-1.5 text-caption text-text-3 hover:bg-danger-soft hover:text-danger"
                   >
                     삭제
-                  </button>
-                </form>
+                  </SubmitButton>
+                </ActionForm>
               )}
             </div>
           </div>
         ))}
       </div>
 
-      <form
+      <ActionForm
         action={createUserAction}
+        resetOnSuccess
         className="mb-8 rounded-2xl border border-line bg-surface px-5 py-4 shadow-card-sm"
       >
         <h2 className="mb-3 text-label font-semibold text-text-3">계정 추가</h2>
@@ -169,14 +169,14 @@ export default async function UsersPage() {
               </option>
             ))}
           </select>
-          <button
-            type="submit"
-            className="cursor-pointer rounded-lg bg-accent px-3.5 py-2 text-label font-semibold text-on-accent hover:bg-accent-deep"
+          <SubmitButton
+            pendingLabel="추가 중…"
+            className="rounded-lg bg-accent px-3.5 py-2 text-label font-semibold text-on-accent hover:bg-accent-deep"
           >
             추가
-          </button>
+          </SubmitButton>
         </div>
-      </form>
+      </ActionForm>
 
       {audit.length > 0 && (
         <div>

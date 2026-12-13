@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useFormStatus } from "react-dom";
+import { ActionForm, SubmitButton } from "./action-form";
 import { restoreRevisionAction, saveDocAction } from "@/app/wiki/actions";
 import { formatDateTime } from "@/lib/format";
 
@@ -48,7 +48,7 @@ export function WikiEditor({
             aria-expanded={showHistory}
             className="cursor-pointer rounded-lg px-3 py-1.5 text-label text-text-3 hover:bg-surface-2 hover:text-text"
           >
-            수정 이력 {revisions.length}
+            수정 이력 <span className="font-mono tabular-nums">{revisions.length}</span>건
           </button>
         )}
 
@@ -60,20 +60,20 @@ export function WikiEditor({
                   key={r.id}
                   className="flex items-center gap-2.5 rounded-lg border border-line bg-surface-2 px-3 py-2 text-caption"
                 >
-                  <span className="font-mono text-text-3">
+                  <span className="font-mono text-text-3 tabular-nums">
                     {formatDateTime(r.createdAt)}
                   </span>
                   <span className="text-text-2">{r.editedBy.name}</span>
                   <span className="line-clamp-1 text-text-3">{r.title}</span>
-                  <form action={restoreRevisionAction} className="ml-auto">
+                  <ActionForm action={restoreRevisionAction} className="ml-auto">
                     <input type="hidden" name="revisionId" value={r.id} />
-                    <button
-                      type="submit"
-                      className="cursor-pointer rounded px-2 py-0.5 text-caption text-text-3 hover:bg-surface-3 hover:text-text"
+                    <SubmitButton
+                      pendingLabel="되돌리는 중…"
+                      className="cursor-pointer rounded-lg px-2 py-0.5 text-caption text-text-3 hover:bg-surface-3 hover:text-text"
                     >
                       되돌리기
-                    </button>
-                  </form>
+                    </SubmitButton>
+                  </ActionForm>
                 </div>
               ))}
             </div>
@@ -84,8 +84,9 @@ export function WikiEditor({
   }
 
   return (
-    <form
+    <ActionForm
       action={saveDocAction}
+      onSuccess={() => setEditing(false)}
       className="mt-6 flex flex-col gap-3 border-t border-dashed border-line pt-4"
     >
       <input type="hidden" name="slug" value={slug} />
@@ -130,22 +131,13 @@ export function WikiEditor({
         >
           취소
         </button>
-        <Save />
+        <SubmitButton
+          pendingLabel="저장 중…"
+          className="cursor-pointer rounded-lg bg-accent px-3.5 py-2 text-label font-semibold text-on-accent hover:bg-accent-deep"
+        >
+          저장
+        </SubmitButton>
       </div>
-    </form>
-  );
-}
-
-function Save() {
-  const { pending } = useFormStatus();
-
-  return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="cursor-pointer rounded-lg bg-accent px-3.5 py-2 text-label font-semibold text-on-accent hover:bg-accent-deep disabled:opacity-60"
-    >
-      {pending ? "저장 중…" : "저장"}
-    </button>
+    </ActionForm>
   );
 }

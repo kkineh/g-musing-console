@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { done, fail, type ActionResult } from "@/lib/action-result";
 import { prisma } from "@/lib/db";
 import { cancelTurn, startTurn } from "@/lib/runner";
 import { resolveCompany } from "@/lib/session";
@@ -109,16 +110,17 @@ export async function followUpAction(formData: FormData) {
   revalidatePath(`/c/${chat.publicId}`);
 }
 
-export async function cancelAction(formData: FormData) {
+export async function cancelAction(formData: FormData): Promise<ActionResult> {
   const turnId = Number(formData.get("turnId"));
   const chatId = Number(formData.get("chatId"));
-  if (!Number.isInteger(turnId)) return;
+  if (!Number.isInteger(turnId)) return fail("취소할 질의를 찾을 수 없습니다.");
 
   await cancelTurn(turnId);
-  if (!Number.isInteger(chatId)) return;
+  if (!Number.isInteger(chatId)) return done("질의를 취소했습니다.");
   const chat = await prisma.chat.findUnique({
     where: { id: chatId },
     select: { publicId: true },
   });
   if (chat) revalidatePath(`/c/${chat.publicId}`);
+  return done("질의를 취소했습니다.");
 }

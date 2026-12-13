@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useFormStatus } from "react-dom";
+import type { ActionResult } from "@/lib/action-result";
+import { ActionForm, SubmitButton } from "./action-form";
 import { SCORE_CRITERIA, averageOf, type ScoreKey } from "@/lib/scores";
 
 export type ScoreValues = Partial<Record<ScoreKey, number | null>> & {
@@ -18,7 +19,7 @@ export function ScoreForm({
   turnId: number;
   chatId?: number;
   initial?: ScoreValues | null;
-  action: (formData: FormData) => void;
+  action: (formData: FormData) => Promise<ActionResult>;
   submitLabel?: string;
 }) {
   const [values, setValues] = useState<Record<string, number | null>>(() =>
@@ -33,7 +34,7 @@ export function ScoreForm({
   ).length;
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <ActionForm action={action} className="flex flex-col gap-4">
       <input type="hidden" name="turnId" value={turnId} />
       {chatId !== undefined && (
         <input type="hidden" name="chatId" value={chatId} />
@@ -117,20 +118,17 @@ export function ScoreForm({
         </span>
         <Submit label={submitLabel} />
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
 function Submit({ label }: { label: string }) {
-  const { pending } = useFormStatus();
-
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="ml-auto rounded-lg bg-accent px-3.5 py-2 text-label font-semibold text-on-accent hover:bg-accent-deep disabled:opacity-60"
+    <SubmitButton
+      pendingLabel="저장 중…"
+      className="ml-auto rounded-lg bg-accent px-3.5 py-2 text-label font-semibold text-on-accent hover:bg-accent-deep"
     >
-      {pending ? "저장 중…" : label}
-    </button>
+      {label}
+    </SubmitButton>
   );
 }

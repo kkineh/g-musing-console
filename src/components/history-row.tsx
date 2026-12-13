@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { deleteChatAction } from "@/app/history/actions";
+import { toast } from "sonner";
+import { deleteChatAction, restoreChatAction } from "@/app/history/actions";
 import type { HistoryRow } from "@/lib/chats";
 import { chatTypeLabel } from "@/lib/engine";
 import { chatNo, formatDateTime, formatDuration } from "@/lib/format";
@@ -21,13 +22,17 @@ export function HistoryRowCard({
   highlight = "",
   isAdmin,
   canDelete,
+  canRestore,
   onDeleted,
+  onRestored,
 }: {
   row: HistoryRow;
   highlight?: string;
   isAdmin: boolean;
   canDelete: boolean;
+  canRestore: boolean;
   onDeleted: () => void;
+  onRestored: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -41,6 +46,30 @@ export function HistoryRowCard({
       if (ok) {
         setConfirming(false);
         onDeleted();
+        toast.success(
+          "대화를 삭제했습니다.",
+          isAdmin
+            ? {
+                action: {
+                  label: "복원",
+                  onClick: async () => {
+                    if (await restoreChatAction(row.id)) onRestored();
+                    else toast.error("복원하지 못했습니다. 새로고침 후 다시 시도해 주세요.");
+                  },
+                },
+              }
+            : undefined,
+        );
+      }
+    });
+
+  const restore = () =>
+    startTransition(async () => {
+      const ok = await restoreChatAction(row.id);
+      setFailed(!ok);
+      if (ok) {
+        onRestored();
+        toast.success("대화를 복원했습니다.");
       }
     });
 
@@ -153,34 +182,37 @@ export function HistoryRowCard({
           </Link>
 
           {canDelete && (
-            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            <div className="mt-4">
               {confirming ? (
-                <>
-                  <span className="text-body-sm text-text-2">
+                <div className="rounded-xl border border-line bg-surface-2 px-4 py-3.5">
+                  <p className="mb-3 text-body-sm text-text-2">
                     {isAdmin
-                      ? "다른 사람에게는 보이지 않게 됩니다. 관리자 화면에는 남습니다. 되돌릴 수 없습니다."
+                      ? "다른 사람에게는 보이지 않게 됩니다. 관리자 화면에는 남고, 처리 이력에서 복원할 수 있습니다."
                       : "이 대화를 처리 이력과 대화 화면에서 지웁니다. 되돌릴 수 없습니다."}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={remove}
-                    disabled={pending}
-                    className="rounded-lg bg-danger-soft px-3 py-1.5 text-caption font-medium text-danger disabled:opacity-60"
-                  >
-                    {pending ? "삭제 중…" : "삭제"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setConfirming(false);
-                      setFailed(false);
-                    }}
-                    disabled={pending}
-                    className="rounded-lg px-3 py-1.5 text-caption text-text-3 hover:bg-surface-3 hover:text-text"
-                  >
-                    취소
-                  </button>
-                </>
+                  </p>
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={remove}
+                      disabled={pending}
+                      className="rounded-lg bg-danger-soft px-3 py-1.5 text-caption font-medium text-danger disabled:opacity-60"
+                    >
+                      {pending ? "삭제 중…" : "삭제"}
+                    </button>
+                    <button
+                      type="button"
+                      autoFocus
+                      onClick={() => {
+                        setConfirming(false);
+                        setFailed(false);
+                      }}
+                      disabled={pending}
+                      className="rounded-lg px-3 py-1.5 text-caption text-text-3 hover:bg-surface-3 hover:text-text"
+                    >
+                      취소
+                    </button>
+                  </div>
+                </div>
               ) : (
                 <button
                   type="button"
@@ -191,9 +223,27 @@ export function HistoryRowCard({
                 </button>
               )}
               {failed && (
-                <span className="w-full text-body-sm text-danger">
+                <p className="mt-2 text-body-sm text-danger">
                   삭제하지 못했습니다. 새로고침 후 다시 시도해 주세요.
-                </span>
+                </p>
+              )}
+            </div>
+          )}
+
+          {canRestore && (
+            <div className="mt-4">
+              <button
+                type="button"
+                onClick={restore}
+                disabled={pending}
+                className="rounded-lg px-2.5 py-1.5 text-caption text-text-3 hover:bg-surface-3 hover:text-text disabled:opacity-60"
+              >
+                {pending ? "복원 중…" : "대화 복원"}
+              </button>
+              {failed && (
+                <p className="mt-2 text-body-sm text-danger">
+                  복원하지 못했습니다. 새로고침 후 다시 시도해 주세요.
+                </p>
               )}
             </div>
           )}
