@@ -61,8 +61,8 @@ export function LiveTurn({
                 {step.label}
                 {step.detail ? ` — ${step.detail}` : ""}
               </span>
-              <span className="ml-auto font-mono text-caption text-text-3">
-                {formatDuration(step.elapsedMs)}
+              <span className="ml-auto font-mono text-caption text-text-3 tabular-nums">
+                {formatDuration(step.elapsedMs - (steps[i - 1]?.elapsedMs ?? 0))}
               </span>
             </div>
           ))}

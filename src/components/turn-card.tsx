@@ -178,8 +178,6 @@ function Answered({ answered }: { answered: Record<string, string> }) {
 }
 
 function Trace({ turn }: { turn: TurnView }) {
-  const total = turn.trace.reduce((sum, s) => sum + s.elapsedMs, 0);
-
   return (
     <details className="group mb-4">
       <summary className="flex cursor-pointer list-none items-center gap-2.5 py-3 text-label font-semibold text-text-2 [&::-webkit-details-marker]:hidden">
@@ -193,9 +191,6 @@ function Trace({ turn }: { turn: TurnView }) {
           <path d="M6 9l6 6 6-6" transform="rotate(-90 12 12)" />
         </svg>
         <span>처리 단계 {turn.trace.length}개</span>
-        <span className="ml-auto rounded-md border border-line bg-bg px-2.5 py-1 font-mono text-caption font-bold text-text-2">
-          {formatDuration(total)}
-        </span>
       </summary>
       <div className="relative pt-1 pb-3 pl-0.5">
         <div
@@ -220,8 +215,8 @@ function Trace({ turn }: { turn: TurnView }) {
               {step.label}
               {step.detail ? ` · ${step.detail}` : ""}
             </span>
-            <span className="font-mono text-caption text-text-3">
-              {formatDuration(step.elapsedMs)}
+            <span className="font-mono text-caption text-text-3 tabular-nums">
+              {formatDuration(step.elapsedMs - (turn.trace[i - 1]?.elapsedMs ?? 0))}
             </span>
           </div>
         ))}
