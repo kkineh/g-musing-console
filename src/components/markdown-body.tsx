@@ -76,11 +76,66 @@ const components: Components = {
   hr: () => <hr className="my-6 border-line-soft" />,
 };
 
-export function MarkdownBody({ children }: { children: string }) {
+type HastNode = {
+  type: string;
+  value?: string;
+  tagName?: string;
+  properties?: Record<string, unknown>;
+  children?: HastNode[];
+  position?: { start: { offset?: number }; end: { offset?: number } };
+};
+
+/// 스트리밍 중 새로 붙은 글자를 페이드인하도록, 텍스트 노드를 풀어낸 경계(cuts)마다 span으로 쪼갠다.
+function rehypeFadeCuts(cuts: number[]) {
+  const walk = (node: HastNode) => {
+    if (!node.children) return;
+    node.children = node.children.flatMap((child): HastNode[] => {
+      const start = child.position?.start.offset;
+      const end = child.position?.end.offset;
+      if (
+        child.type !== "text" ||
+        child.value === undefined ||
+        start === undefined ||
+        end === undefined ||
+        end - start !== child.value.length
+      ) {
+        walk(child);
+        return [child];
+      }
+      const points = cuts.filter((c) => c > start && c < end);
+      const bounds = [start, ...points, end];
+      return bounds.slice(0, -1).map((from, i) => {
+        const text: HastNode = {
+          type: "text",
+          value: child.value!.slice(from - start, bounds[i + 1] - start),
+        };
+        if (!cuts.some((c) => c <= from)) return text;
+        return {
+          type: "element",
+          tagName: "span",
+          properties: { className: ["stream-fade"] },
+          children: [text],
+        };
+      });
+    });
+  };
+  return (tree: HastNode) => walk(tree);
+}
+
+export function MarkdownBody({
+  children,
+  fadeCuts,
+}: {
+  children: string;
+  fadeCuts?: number[];
+}) {
   return (
     <Markdown
       remarkPlugins={[remarkGfm]}
-      rehypePlugins={[[rehypeHighlight, { detect: true, ignoreMissing: true }]]}
+      rehypePlugins={[
+        [rehypeHighlight, { detect: true, ignoreMissing: true }],
+        ...(fadeCuts ? [() => rehypeFadeCuts(fadeCuts)] : []),
+      ]}
       components={components}
     >
       {children}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { EngineEvent, TraceStep } from "@/lib/engine";
 import { cancelAction } from "@/app/actions";
 import { formatDuration } from "@/lib/format";
@@ -16,8 +16,23 @@ export function LiveTurn({
   chatId: number;
 }) {
   const [steps, setSteps] = useState<TraceStep[]>([]);
-  const [answer, setAnswer] = useState("");
+  const [answer, setAnswer] = useState({ text: "", cuts: [] as number[] });
   const router = useRouter();
+  const raw = useRef("");
+
+  /// 완성된 단어까지만 보여 주고, 새로 붙은 구간은 페이드인한다.
+  const reveal = (all: boolean) => {
+    const end = all
+      ? raw.current.length
+      : raw.current.search(/\s\S*$/) + 1;
+    setAnswer((prev) => {
+      if (end <= prev.text.length) return prev;
+      return {
+        text: raw.current.slice(0, end),
+        cuts: [...prev.cuts, prev.text.length],
+      };
+    });
+  };
 
   useEffect(() => {
     const source = new EventSource(`/api/turns/${turnId}/stream`);
@@ -25,11 +40,15 @@ export function LiveTurn({
     source.onmessage = (e) => {
       const event = JSON.parse(e.data) as EngineEvent;
       if (event.kind === "step") setSteps((prev) => [...prev, event.step]);
-      if (event.kind === "delta") setAnswer((prev) => prev + event.text);
+      if (event.kind === "delta") {
+        raw.current += event.text;
+        reveal(false);
+      }
     };
 
     source.addEventListener("done", () => {
       source.close();
+      reveal(true);
       router.refresh();
     });
 
@@ -71,9 +90,9 @@ export function LiveTurn({
         </div>
       )}
 
-      {answer ? (
+      {answer.text ? (
         <div className="text-lead leading-[1.85] text-text-2 [&>:last-child]:after:ml-0.5 [&>:last-child]:after:inline-block [&>:last-child]:after:h-4 [&>:last-child]:after:w-[2px] [&>:last-child]:after:translate-y-0.5 [&>:last-child]:after:animate-pulse [&>:last-child]:after:bg-accent [&>:last-child]:after:content-['']">
-          <MarkdownBody>{answer}</MarkdownBody>
+          <MarkdownBody fadeCuts={answer.cuts}>{answer.text}</MarkdownBody>
         </div>
       ) : (
         <p className="flex items-center gap-2 text-lead text-text-3">

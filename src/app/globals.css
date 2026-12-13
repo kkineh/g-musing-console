@@ -181,6 +181,20 @@ body {
   }
 }
 
+.stream-fade {
+  animation: stream-fade 0.38s ease-out both;
+}
+@keyframes stream-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stream-fade {
+    animation: none;
+  }
+}
+
 /* 코드블록 하이라이팅: 팔레트 토큰만 쓴다. */
 .hljs-keyword,
 .hljs-selector-tag,
