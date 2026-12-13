@@ -57,7 +57,7 @@ export async function resetPasswordAction(formData: FormData): Promise<ActionRes
 
   await recordAudit(actor.id, "user.password", target.email);
   revalidatePath("/admin/users");
-  return done(`${target.name}의 비밀번호를 재설정했습니다. 기존 로그인은 모두 해제됩니다.`);
+  return done(`${target.name}의 비밀번호를 재설정했습니다. 기존 로그인 세션은 모두 종료됩니다.`);
 }
 
 export async function updateUserRoleAction(formData: FormData): Promise<ActionResult> {
@@ -129,7 +129,7 @@ export async function renameCompanyAction(formData: FormData): Promise<ActionRes
   const actor = await requireAdmin();
   const before = await prisma.company.findUnique({ where: { id } });
   if (!before) return fail("회원사를 찾을 수 없습니다. 새로고침 후 다시 시도해 주세요.");
-  if (before.name === name) return fail("이름이 그대로입니다.");
+  if (before.name === name) return fail("변경된 내용이 없습니다.");
 
   await prisma.company.update({ where: { id }, data: { name } });
   await recordAudit(actor.id, "company.rename", id, `${before.name} → ${name}`);
@@ -161,7 +161,7 @@ export async function updateProfileAction(formData: FormData): Promise<ActionRes
 
   /// 자기 이름을 바꾸는 것이라 관리자가 아니어도 된다.
   const member = await requireMember();
-  if (member.name === name) return fail("이름이 그대로입니다.");
+  if (member.name === name) return fail("변경된 내용이 없습니다.");
 
   await prisma.member.update({ where: { id: member.id }, data: { name } });
   await recordAudit(

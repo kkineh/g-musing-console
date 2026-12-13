@@ -187,8 +187,8 @@ export function HistoryRowCard({
                 <div className="rounded-xl border border-line bg-surface-2 px-4 py-3.5">
                   <p className="mb-3 text-body-sm text-text-2">
                     {isAdmin
-                      ? "다른 사람에게는 보이지 않게 됩니다. 관리자 화면에는 남고, 처리 이력에서 복원할 수 있습니다."
-                      : "이 대화를 처리 이력과 대화 화면에서 지웁니다. 되돌릴 수 없습니다."}
+                      ? "다른 사용자에게는 표시되지 않습니다. 관리자 화면에는 유지되며, 처리 이력에서 복원할 수 있습니다."
+                      : "이 대화를 처리 이력과 대화 화면에서 삭제합니다. 복구할 수 없습니다."}
                   </p>
                   <div className="flex items-center gap-2.5">
                     <button

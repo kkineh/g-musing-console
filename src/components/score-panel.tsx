@@ -48,7 +48,7 @@ export function ScorePanel({
         <div className="mt-4">
           {score && (
             <p className="mb-3 text-caption text-text-3">
-              {score.scoredBy}이 매김. 다시 저장하면 덮어씁니다.
+              {score.scoredBy} 채점. 다시 저장하면 덮어씁니다.
             </p>
           )}
           <ScoreForm

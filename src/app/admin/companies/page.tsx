@@ -18,7 +18,7 @@ export default async function CompaniesPage() {
           회원사 관리
         </h1>
         <p className="text-body text-text-3">
-          질의가 묶일 회원사를 등록하고 이름을 고칩니다.
+          질의를 분류할 회원사를 등록하고 이름을 수정합니다.
         </p>
       </div>
 
@@ -98,7 +98,7 @@ export default async function CompaniesPage() {
           </SubmitButton>
         </div>
         <p className="mt-2 text-caption text-text-3">
-          식별자는 엔진이 저장소·DB를 찾는 키입니다. 만든 뒤에는 바꿀 수 없습니다.
+          식별자는 엔진이 저장소·DB를 조회할 때 쓰는 키입니다. 생성 후에는 변경할 수 없습니다.
         </p>
       </ActionForm>
     </div>

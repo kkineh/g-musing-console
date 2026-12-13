@@ -97,7 +97,7 @@ export function LiveTurn({
       ) : (
         <p className="flex items-center gap-2 text-lead text-text-3">
           <span className="inline-block size-1.5 animate-pulse rounded-full bg-accent" />
-          엔진이 처리하고 있습니다…
+          엔진 처리 중…
         </p>
       )}
 

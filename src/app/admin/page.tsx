@@ -69,7 +69,7 @@ export default async function DashboardPage() {
             대시보드
           </h1>
           <p className="text-body text-text-3">
-            엔진 상태와 처리 현황, 답변 품질을 함께 봅니다.
+            엔진 상태, 처리 현황, 답변 품질을 한 화면에서 확인합니다.
           </p>
         </div>
         <span className="rounded-lg bg-surface-3 px-2.5 py-1 text-caption font-medium text-text-2">
@@ -164,13 +164,13 @@ export default async function DashboardPage() {
             <div className="flex items-baseline gap-2.5">
               <Metric value={askRate === null ? "—" : `${askRate.toFixed(0)}%`} />
               <span className="text-caption text-text-3">
-                되물은 질의 {asked.turnsWithQuestion} / {asked.totalTurns}건 · 답변받음{" "}
+                되물은 질의 {asked.turnsWithQuestion} / {asked.totalTurns}건 · 사용자 답변{" "}
                 {asked.answered}건
               </span>
             </div>
             <p className="mt-3 text-caption leading-[1.65] text-text-3">
-              너무 잦으면 쓰기 번거롭고, 아예 없으면 엔진이 틀린 가정을 그대로
-              밀고 갑니다.
+              너무 잦으면 사용이 번거롭고, 전혀 없으면 엔진이 잘못된 가정을 그대로
+              적용합니다.
             </p>
           </Card>
 

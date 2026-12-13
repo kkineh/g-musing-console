@@ -164,7 +164,7 @@ function Answered({ answered }: { answered: Record<string, string> }) {
   return (
     <div className="mb-4 rounded-xl border border-line bg-bg px-4 py-3.5">
       <div className="mb-2 text-label font-semibold text-text-3">
-        되물어 확인한 것
+        되묻기로 확인한 내용
       </div>
       <div className="flex flex-col gap-1.5">
         {Object.entries(answered).map(([q, a]) => (

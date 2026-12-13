@@ -59,7 +59,7 @@ export default async function ScoreQueuePage() {
               {current.question}
             </p>
             <p className="mt-2 text-caption text-text-3">
-              근거는 대화를 열어 확인합니다.
+              근거는 대화에서 확인합니다.
             </p>
           </div>
 

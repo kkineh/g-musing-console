@@ -171,7 +171,7 @@ export function HistoryControls({
             }}
             className="cursor-pointer rounded-lg px-2.5 py-1.5 text-caption font-medium text-text-3 hover:bg-surface-3 hover:text-text"
           >
-            필터 지우기
+            필터 초기화
           </button>
         )}
       </div>

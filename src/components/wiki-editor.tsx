@@ -122,7 +122,7 @@ export function WikiEditor({
 
       <div className="flex items-center gap-2">
         <span className="mr-auto text-caption text-text-3">
-          저장하면 이전 내용이 수정 이력에 남습니다. 마크다운으로 씁니다.
+          저장하면 이전 내용은 수정 이력에 보관됩니다. 마크다운으로 작성합니다.
         </span>
         <button
           type="button"

@@ -42,7 +42,7 @@ export default async function UsersPage() {
           계정 관리
         </h1>
         <p className="text-body text-text-3">
-          회원가입 없이 여기서 계정을 발급하고 권한을 정합니다.
+          회원가입 없이 이 화면에서 계정을 발급하고 권한을 설정합니다.
         </p>
       </div>
 

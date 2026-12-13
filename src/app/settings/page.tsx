@@ -15,7 +15,7 @@ export default async function SettingsPage() {
           내 설정
         </h1>
         <p className="text-body text-text-3">
-          로그인은 회사 MS 계정으로 합니다. 비밀번호는 여기서 관리하지 않습니다.
+          로그인은 회사 MS 계정으로 진행합니다. 비밀번호는 이 화면에서 관리하지 않습니다.
         </p>
       </div>
 

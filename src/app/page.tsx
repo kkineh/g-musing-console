@@ -20,7 +20,7 @@ export default async function AskPage() {
           무엇을 확인할까요
         </h1>
         <p className="text-body text-text-3">
-          SR 내용을 그대로 붙여넣으면 저장소와 DB를 읽어 근거와 함께 답합니다.
+          SR 내용을 붙여넣으면 저장소와 DB를 조회해 근거와 함께 답변합니다.
         </p>
       </div>
 

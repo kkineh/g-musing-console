@@ -236,7 +236,7 @@ async function readEventStream(
   }
 
   log("stream-closed", { hasResult: Boolean(final) });
-  if (!final) throw new EngineError("엔진이 결과 없이 연결을 닫았습니다");
+  if (!final) throw new EngineError("엔진이 결과 없이 연결을 종료했습니다");
   return final;
 }
 
