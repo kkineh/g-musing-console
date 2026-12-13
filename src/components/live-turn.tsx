@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { EngineEvent, TraceStep } from "@/lib/engine";
 import { cancelAction } from "@/app/actions";
 import { formatDuration } from "@/lib/format";
+import { MarkdownBody } from "./markdown-body";
 
 export function LiveTurn({
   turnId,
@@ -70,9 +71,8 @@ export function LiveTurn({
       )}
 
       {answer ? (
-        <div className="text-lead leading-[1.85] whitespace-pre-wrap text-text-2">
-          {answer}
-          <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-pulse bg-accent" />
+        <div className="text-lead leading-[1.85] text-text-2 [&>:last-child]:after:ml-0.5 [&>:last-child]:after:inline-block [&>:last-child]:after:h-4 [&>:last-child]:after:w-[2px] [&>:last-child]:after:translate-y-0.5 [&>:last-child]:after:animate-pulse [&>:last-child]:after:bg-accent [&>:last-child]:after:content-['']">
+          <MarkdownBody>{answer}</MarkdownBody>
         </div>
       ) : (
         <p className="flex items-center gap-2 text-lead text-text-3">

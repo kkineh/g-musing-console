@@ -4,6 +4,7 @@ import { formatDuration, formatTime } from "@/lib/format";
 import { AskBackForm } from "./ask-back-form";
 import { EvidenceMap } from "./evidence-map";
 import { LiveTurn } from "./live-turn";
+import { MarkdownBody } from "./markdown-body";
 import { ScorePanel } from "./score-panel";
 
 export function TurnCard({
@@ -79,8 +80,8 @@ export function TurnCard({
           {turn.answeredInput && <Answered answered={turn.answeredInput} />}
 
           {turn.answer && (
-            <div className="text-lead leading-[1.75] whitespace-pre-wrap text-text">
-              {turn.answer}
+            <div className="text-lead leading-[1.75] text-text">
+              <MarkdownBody>{turn.answer}</MarkdownBody>
             </div>
           )}
 
