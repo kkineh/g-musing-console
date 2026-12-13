@@ -1,4 +1,5 @@
 import Markdown, { type Components } from "react-markdown";
+import rehypeHighlight from "rehype-highlight";
 import remarkGfm from "remark-gfm";
 
 const components: Components = {
@@ -77,7 +78,11 @@ const components: Components = {
 
 export function MarkdownBody({ children }: { children: string }) {
   return (
-    <Markdown remarkPlugins={[remarkGfm]} components={components}>
+    <Markdown
+      remarkPlugins={[remarkGfm]}
+      rehypePlugins={[[rehypeHighlight, { detect: true, ignoreMissing: true }]]}
+      components={components}
+    >
       {children}
     </Markdown>
   );

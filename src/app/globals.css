@@ -180,3 +180,34 @@ body {
     cursor: pointer;
   }
 }
+
+/* 코드블록 하이라이팅: 팔레트 토큰만 쓴다. */
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-type {
+  color: var(--accent-deep);
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-addition {
+  color: var(--warn);
+}
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-deletion {
+  color: var(--danger);
+}
+.hljs-comment,
+.hljs-quote,
+.hljs-meta {
+  color: var(--text-3);
+}
+.hljs-title,
+.hljs-section,
+.hljs-attr,
+.hljs-name {
+  color: var(--text);
+  font-weight: 600;
+}
