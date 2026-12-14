@@ -4,6 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SidebarWikiItem } from "./sidebar-wiki-item";
+import {
+  RAIL_FADE,
+  SidebarFrame,
+  SidebarToggle,
+  useSidebar,
+} from "./sidebar-state";
 import { ThemeToggle } from "./theme-toggle";
 
 const WORKSPACE = [
@@ -76,37 +82,48 @@ function isActive(pathname: string, href: string) {
 
 export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
+  const { rail } = useSidebar();
 
   return (
-    <aside className="sticky top-0 flex h-screen w-[236px] shrink-0 flex-col border-r border-line-soft bg-surface">
-      <Link
-        href="/"
-        className="flex h-[52px] shrink-0 items-center gap-2.5 border-b border-line-soft px-[18px]"
-      >
-        <Image
-          src="/logo.svg"
-          alt="musing"
-          width={23}
-          height={22}
-          priority
-          className="logo-light shrink-0"
-        />
-        <Image
-          src="/logo-dark.svg"
-          alt="musing"
-          width={23}
-          height={22}
-          priority
-          className="logo-dark shrink-0"
-        />
-        <span className="text-body font-bold tracking-[-0.01em]">
-          musing
+    <SidebarFrame>
+      <div className="flex h-[52px] shrink-0 items-center border-b border-line-soft pr-[14.5px] pl-[18px]">
+        <Link
+          href="/"
+          tabIndex={rail ? -1 : undefined}
+          className="flex items-center gap-2.5"
+        >
+          <Image
+            src="/logo.svg"
+            alt="musing"
+            width={23}
+            height={22}
+            priority
+            className="logo-light shrink-0"
+          />
+          <Image
+            src="/logo-dark.svg"
+            alt="musing"
+            width={23}
+            height={22}
+            priority
+            className="logo-dark shrink-0"
+          />
+          <span
+            className={`text-body font-bold tracking-[-0.01em] ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}
+          >
+            musing
+          </span>
+        </Link>
+        <span className={`ml-auto ${RAIL_FADE} ${rail ? "lg:invisible lg:opacity-0" : ""}`}>
+          <SidebarToggle />
         </span>
-      </Link>
+      </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
         <div>
-          <div className="mb-1.5 px-2.5 text-micro font-bold tracking-[0.05em] text-text-3 uppercase">
+          <div
+            className={`mb-1.5 px-2.5 text-micro font-bold tracking-[0.05em] text-text-3 uppercase ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}
+          >
             워크스페이스
           </div>
           <NavItems items={WORKSPACE} pathname={pathname} />
@@ -119,10 +136,10 @@ export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
         )}
       </nav>
 
-      <div className="flex shrink-0 items-center border-t border-line-soft px-3 py-2.5">
+      <div className="flex shrink-0 items-center border-t border-line-soft px-[14.5px] py-2.5">
         <ThemeToggle />
       </div>
-    </aside>
+    </SidebarFrame>
   );
 }
 
@@ -135,9 +152,12 @@ function NavGroup({
   items: { href: string; label: string; icon: React.ReactNode }[];
   pathname: string;
 }) {
+  const { rail } = useSidebar();
   return (
     <div>
-      <div className="mb-1.5 px-2.5 text-micro font-bold tracking-[0.05em] text-text-3 uppercase">
+      <div
+        className={`mb-1.5 px-2.5 text-micro font-bold tracking-[0.05em] text-text-3 uppercase ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}
+      >
         {label}
       </div>
       <NavItems items={items} pathname={pathname} />
@@ -145,13 +165,14 @@ function NavGroup({
   );
 }
 
-function NavItems({
+export function NavItems({
   items,
   pathname,
 }: {
   items: { href: string; label: string; icon: React.ReactNode }[];
   pathname: string;
 }) {
+  const { rail } = useSidebar();
   return (
     <>
       {items.map((item) => {
@@ -161,11 +182,12 @@ function NavItems({
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={
+            aria-label={item.label}
+            className={`mb-[1px] flex items-center gap-2.5 overflow-hidden rounded-lg px-2.5 py-[7px] text-body-sm w-full sidebar-motion ${rail ? "lg:w-9" : ""} ${
               active
-                ? "mb-[1px] flex items-center gap-2.5 rounded-lg bg-accent-soft px-2.5 py-[7px] text-body-sm font-semibold text-accent-deep"
-                : "mb-[1px] flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-body-sm font-medium text-text-2 hover:bg-surface-3 hover:text-text"
-            }
+                ? "bg-accent-soft font-semibold text-accent-deep"
+                : "font-medium text-text-2 hover:bg-surface-3 hover:text-text"
+            }`}
           >
             <svg
               viewBox="0 0 16 16"
@@ -176,7 +198,9 @@ function NavItems({
             >
               {item.icon}
             </svg>
-            {item.label}
+            <span className={`whitespace-nowrap ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}>
+              {item.label}
+            </span>
           </Link>
         );
       })}

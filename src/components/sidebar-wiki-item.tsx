@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { WikiCategoryNode } from "@/lib/wiki";
 import { wikiTreeAction } from "@/app/wiki/tree-action";
+import { RAIL_FADE, useSidebar } from "./sidebar-state";
 
 const ICON = (
   <>
@@ -41,6 +42,7 @@ function ancestorKeys(nodes: WikiCategoryNode[], activePath: string[]): string[]
 /// 있으면 부모가 자식들 상태에 손댈 방법이 없다.
 export function SidebarWikiItem() {
   const pathname = usePathname();
+  const { rail } = useSidebar();
   const inWiki = pathname.startsWith("/wiki");
   const [tree, setTree] = useState<WikiCategoryNode[] | null>(null);
   /// null이면 아직 사용자가 손대지 않은 상태 — /wiki 아래 있는지로 정해진다.
@@ -73,18 +75,46 @@ export function SidebarWikiItem() {
   return (
     <div>
       <div
-        className={
+        className={`relative mb-[1px] flex w-full items-center rounded-lg text-body-sm sidebar-motion ${rail ? "lg:w-9" : ""} ${
           pathname === "/wiki"
-            ? "mb-[1px] flex items-center rounded-lg bg-accent-soft pr-2.5 text-body-sm font-semibold text-accent-deep"
-            : "mb-[1px] flex items-center rounded-lg pr-2.5 text-body-sm font-medium text-text-2 hover:bg-surface-3 hover:text-text"
-        }
+            ? "bg-accent-soft font-semibold text-accent-deep"
+            : "font-medium text-text-2 hover:bg-surface-3 hover:text-text"
+        }`}
       >
+        <Link
+          href="/wiki"
+          aria-label="Wiki"
+          aria-current={pathname === "/wiki" ? "page" : undefined}
+          onClick={() => {
+            setOpenOverride(true);
+            if (tree) setOpenKeys(new Set(allKeys(tree)));
+            else setPendingExpand(true);
+          }}
+          className="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden px-2.5 py-[7px]"
+        >
+          <svg
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            className="size-[15px] shrink-0 opacity-85"
+          >
+            {ICON}
+          </svg>
+          <span
+            className={`whitespace-nowrap ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}
+          >
+            Wiki
+          </span>
+        </Link>
+
         <button
           type="button"
           onClick={() => setOpenOverride(!open)}
           aria-expanded={open}
           aria-label={open ? "Wiki 접기" : "Wiki 펼치기"}
-          className="grid size-[26px] shrink-0 cursor-pointer place-items-center text-text-3 hover:text-text"
+          tabIndex={rail ? -1 : undefined}
+          className={`absolute inset-y-0 right-1.5 my-auto grid size-[26px] place-items-center text-text-3 hover:text-text ${RAIL_FADE} ${rail ? "lg:pointer-events-none lg:opacity-0" : ""}`}
         >
           <svg
             viewBox="0 0 12 12"
@@ -96,48 +126,32 @@ export function SidebarWikiItem() {
             <path d="M4.5 2.5L8 6l-3.5 3.5" />
           </svg>
         </button>
-
-        <Link
-          href="/wiki"
-          aria-current={pathname === "/wiki" ? "page" : undefined}
-          onClick={() => {
-            setOpenOverride(true);
-            if (tree) setOpenKeys(new Set(allKeys(tree)));
-            else setPendingExpand(true);
-          }}
-          className="flex flex-1 items-center gap-2.5 py-[7px] pl-0.5"
-        >
-          <svg
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            className="size-[15px] shrink-0 opacity-85"
-          >
-            {ICON}
-          </svg>
-          Wiki
-        </Link>
       </div>
 
       {open && (
-        <div className="mt-0.5 mb-1 flex flex-col gap-0.5 border-l border-line-soft pl-2.5">
-          {!tree ? (
-            <div className="px-2.5 py-1.5 text-caption text-text-3">
-              불러오는 중…
+        <div
+          className={`sidebar-motion grid grid-rows-[1fr] ${rail ? "lg:invisible lg:grid-rows-[0fr]" : ""}`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="mt-0.5 mb-1 flex flex-col gap-0.5 border-l border-line-soft pl-2.5">
+              {!tree ? (
+                <div className="px-2.5 py-1.5 text-caption text-text-3">
+                  불러오는 중…
+                </div>
+              ) : (
+                tree.map((node) => (
+                  <CategoryLink
+                    key={node.name}
+                    node={node}
+                    activePath={activePath}
+                    depth={0}
+                    openKeys={openKeys}
+                    setOpenKeys={setOpenKeys}
+                  />
+                ))
+              )}
             </div>
-          ) : (
-            tree.map((node) => (
-              <CategoryLink
-                key={node.name}
-                node={node}
-                activePath={activePath}
-                depth={0}
-                openKeys={openKeys}
-                setOpenKeys={setOpenKeys}
-              />
-            ))
-          )}
+          </div>
         </div>
       )}
     </div>

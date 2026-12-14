@@ -171,6 +171,15 @@ body {
     transition-duration: 0.15s;
     transition-timing-function: ease;
   }
+
+  /* 위 * 규칙이 레이어 밖이라 Tailwind transition-* 유틸을 덮어쓴다. 사이드바는 폭·투명도·높이도 움직여야 해서 따로 지정한다. */
+  .sidebar-motion {
+    transition-property:
+      width, left, opacity, transform, box-shadow, grid-template-rows, color,
+      background-color;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-out;
+  }
 }
 
 /* Tailwind v4는 버튼 커서를 기본 화살표로 둔다. 누를 수 있는 버튼은 여기서 한 번만 손가락 커서를 준다. */

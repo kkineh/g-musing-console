@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
+import { useSidebar } from "./sidebar-state";
 
 export type CompanyOption = { id: string; name: string };
 
@@ -72,10 +73,12 @@ export function Composer({
     };
   }, []);
 
+  const { collapsed } = useSidebar();
+
   return (
     <div
       ref={shellRef}
-      className="pointer-events-none fixed right-0 bottom-0 left-[236px] z-10 flex justify-center px-6 pt-4.5 pb-5.5 [background:linear-gradient(to_top,var(--bg)_60%,transparent)]"
+      className={`sidebar-motion pointer-events-none fixed right-0 bottom-0 left-0 z-10 flex ${collapsed ? "lg:left-[60px]" : "lg:left-[236px]"} justify-center px-6 pt-4.5 pb-5.5 [background:linear-gradient(to_top,var(--bg)_60%,transparent)]`}
     >
       <form
         action={action}

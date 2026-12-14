@@ -12,7 +12,9 @@ pnpm db:seed
 pnpm dev
 ```
 
-`ENGINE_URL`이 없으면 `lib/engine.ts`의 목업이 답하므로 엔진 없이도 돌아간다.
+- `pnpm db:migrate`가 `prisma/dev.db`를 만들고 Prisma client도 생성한다. 이걸 건너뛰면 `@prisma/client`에 `PrismaClient`가 없다는 타입 에러가 난다.
+- 워크트리를 새로 만들면 `node_modules`와 `.env`가 없으므로 위 순서를 처음부터 다시 밟는다.
+- `ENGINE_URL`이 없으면 `lib/engine.ts`의 목업이 답하므로 엔진 없이도 돌아간다. `.env`에 값이 있으면 실제 엔진으로 요청이 간다.
 
 ## 명령
 
