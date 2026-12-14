@@ -45,6 +45,7 @@ export function HistoryRowCard({
       setFailed(!ok);
       if (ok) {
         setConfirming(false);
+        setOpen(false);
         onDeleted();
         toast.success(
           "대화를 삭제했습니다.",
