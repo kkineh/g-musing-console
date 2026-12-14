@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import { NavItems } from "./sidebar";
 import {
-  RAIL_FADE,
   SidebarFrame,
   SidebarToggle,
   useSidebar,
@@ -12,7 +11,7 @@ import {
 const ITEMS = [
   {
     href: "/",
-    label: "콘솔로 돌아가기",
+    label: "홈으로",
     icon: <path d="M10 3L5 8l5 5" />,
   },
   {
@@ -20,8 +19,9 @@ const ITEMS = [
     label: "내 설정",
     icon: (
       <>
-        <circle cx="8" cy="8" r="2.2" />
-        <path d="M8 1.8v1.6M8 12.6v1.6M14.2 8h-1.6M3.4 8H1.8M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1M12.4 12.4l-1.1-1.1M4.7 4.7L3.6 3.6" />
+        <path d="M2 5h5.5M12.5 5H14M2 11h1.5M8.5 11H14" />
+        <circle cx="10" cy="5" r="1.8" />
+        <circle cx="6" cy="11" r="1.8" />
       </>
     ),
   },
@@ -35,11 +35,11 @@ export function AccountSidebar() {
     <SidebarFrame>
       <div className="flex h-[52px] shrink-0 items-center border-b border-line-soft pr-[14.5px] pl-[22px]">
         <span
-          className={`whitespace-nowrap text-body-sm font-semibold text-text-2 ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}
+          className={`whitespace-nowrap text-body-sm font-semibold text-text-2 ${rail ? "lg:invisible" : ""}`}
         >
           마이페이지
         </span>
-        <span className={`ml-auto ${RAIL_FADE} ${rail ? "lg:invisible lg:opacity-0" : ""}`}>
+        <span className={`ml-auto ${rail ? "lg:invisible" : ""}`}>
           <SidebarToggle />
         </span>
       </div>

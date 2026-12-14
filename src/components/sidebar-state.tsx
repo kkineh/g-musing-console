@@ -9,7 +9,8 @@ import {
   useState,
 } from "react";
 
-const STORAGE_KEY = "sidebar-collapsed";
+import { SIDEBAR_COOKIE } from "@/lib/sidebar-cookie";
+
 const DESKTOP_QUERY = "(min-width: 1024px)";
 
 type SidebarState = {
@@ -26,19 +27,20 @@ type SidebarState = {
 
 const SidebarContext = createContext<SidebarState | null>(null);
 
-export function SidebarProvider({ children }: { children: React.ReactNode }) {
+export function SidebarProvider({
+  children,
+  initialCollapsed,
+}: {
+  children: React.ReactNode;
+  initialCollapsed: boolean;
+}) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [hovered, setHoveredRaw] = useState(false);
   /// 토글로 접은 직후에는 마우스가 아직 사이드바 위에 있으므로, 벗어날 때까지
   /// 호버 확장을 막아야 접힌 게 눈에 보인다.
   const [hoverBlocked, setHoverBlocked] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setCollapsed(localStorage.getItem(STORAGE_KEY) === "1");
-  }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -71,7 +73,7 @@ export function SidebarProvider({ children }: { children: React.ReactNode }) {
   const toggle = useCallback(() => {
     if (window.matchMedia(DESKTOP_QUERY).matches) {
       setCollapsed((prev) => {
-        localStorage.setItem(STORAGE_KEY, prev ? "0" : "1");
+        document.cookie = `${SIDEBAR_COOKIE}=${prev ? "0" : "1"}; path=/; max-age=31536000; samesite=lax`;
         return !prev;
       });
       setHoveredRaw(false);
@@ -104,7 +106,7 @@ export function useSidebar() {
 }
 
 /// 접고 펼 때 아이콘이 움직이지 않도록(Chrome 세로 탭처럼) 항목 레이아웃은 상태와
-/// 무관하게 고정하고, 바뀌는 건 aside 폭과 라벨 투명도뿐이다. 안쪽은 항상 236px로
+/// 무관하게 고정하고, 바뀌는 건 aside 폭뿐이고 레일에서 라벨은 lg:invisible로 가린다(페이드 없음). 안쪽은 항상 236px로
 /// 그려 두고 aside가 잘라 보여준다. lg 이상에서 aside는 항상 fixed이고, 본문 자리는
 /// 같은 속도로 폭이 변하는 스페이서가 지킨다 — 호버로 펼쳐질 때는 스페이서가 그대로라
 /// 본문을 밀지 않고 위에 뜬다. lg 미만은 오버레이 드로어.
@@ -142,9 +144,6 @@ export function SidebarFrame({ children }: { children: React.ReactNode }) {
     </>
   );
 }
-
-/// 라벨처럼 레일에서 가려야 하는 요소에 붙인다. 자리는 그대로 두고 투명하게만 만든다.
-export const RAIL_FADE = "sidebar-motion";
 
 export function SidebarToggle() {
   const { toggle, collapsed } = useSidebar();

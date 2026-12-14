@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SidebarWikiItem } from "./sidebar-wiki-item";
 import {
-  RAIL_FADE,
   SidebarFrame,
   SidebarToggle,
   useSidebar,
@@ -109,12 +108,12 @@ export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
             className="logo-dark shrink-0"
           />
           <span
-            className={`text-body font-bold tracking-[-0.01em] ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}
+            className={`text-body font-bold tracking-[-0.01em] ${rail ? "lg:invisible" : ""}`}
           >
             musing
           </span>
         </Link>
-        <span className={`ml-auto ${RAIL_FADE} ${rail ? "lg:invisible lg:opacity-0" : ""}`}>
+        <span className={`ml-auto ${rail ? "lg:invisible" : ""}`}>
           <SidebarToggle />
         </span>
       </div>
@@ -122,7 +121,7 @@ export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
       <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
         <div>
           <div
-            className={`mb-1.5 px-2.5 text-micro font-bold tracking-[0.05em] text-text-3 uppercase ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}
+            className={`mb-1.5 px-2.5 text-micro font-bold tracking-[0.05em] text-text-3 uppercase ${rail ? "lg:invisible" : ""}`}
           >
             워크스페이스
           </div>
@@ -156,7 +155,7 @@ function NavGroup({
   return (
     <div>
       <div
-        className={`mb-1.5 px-2.5 text-micro font-bold tracking-[0.05em] text-text-3 uppercase ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}
+        className={`mb-1.5 px-2.5 text-micro font-bold tracking-[0.05em] text-text-3 uppercase ${rail ? "lg:invisible" : ""}`}
       >
         {label}
       </div>
@@ -198,7 +197,7 @@ export function NavItems({
             >
               {item.icon}
             </svg>
-            <span className={`whitespace-nowrap ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}>
+            <span className={`whitespace-nowrap ${rail ? "lg:invisible" : ""}`}>
               {item.label}
             </span>
           </Link>
