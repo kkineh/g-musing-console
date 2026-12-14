@@ -153,4 +153,13 @@ body {
     transition-duration: 0.15s;
     transition-timing-function: ease;
   }
+
+  /* 위 * 규칙이 레이어 밖이라 Tailwind transition-* 유틸을 덮어쓴다. 사이드바는 폭·투명도·높이도 움직여야 해서 따로 지정한다. */
+  .sidebar-motion {
+    transition-property:
+      width, opacity, transform, box-shadow, grid-template-rows, color,
+      background-color;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-out;
+  }
 }
