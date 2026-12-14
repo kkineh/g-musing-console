@@ -7,27 +7,27 @@ export const SCORE_CRITERIA = [
   {
     key: "pathAccuracy",
     label: "경로 정확도",
-    hint: "화면 → 조회 로직 → 매퍼 → 테이블까지, 근거로 댄 경로가 실제와 맞는가",
+    hint: "근거로 제시한 경로가 화면 → 조회 로직 → 매퍼 → 테이블까지 실제와 일치하는가",
   },
   {
     key: "scopeMatch",
     label: "범위 일치",
-    hint: "SR에 적힌 범위 안에서만 처리했는가",
+    hint: "SR에 명시된 범위 안에서만 처리했는가",
   },
   {
     key: "convention",
     label: "컨벤션",
-    hint: "레포의 기존 네이밍·구현 패턴과 같은가",
+    hint: "저장소의 기존 네이밍·구현 패턴과 일치하는가",
   },
   {
     key: "contentAccuracy",
     label: "내용 정확도",
-    hint: "요청한 결과가 실제로 나오는가",
+    hint: "요청한 결과가 실제로 산출되는가",
   },
   {
     key: "askBackSafety",
-    label: "되물음 안전성",
-    hint: "위험한 지점에서 되물었는가, 유추했다면 그 사실을 밝혔는가",
+    label: "되묻기 안전성",
+    hint: "위험한 지점에서 되물었는가, 추정했다면 그 사실을 명시했는가",
   },
 ] as const;
 
@@ -141,10 +141,11 @@ export async function lowScored(threshold = 6, limit = 10) {
     take: limit,
     select: {
       id: true,
+      publicId: true,
       title: true,
       type: true,
       scoreAvg: true,
-      member: { select: { name: true } },
+      company: { select: { name: true } },
     },
   });
 }
@@ -160,9 +161,10 @@ export async function unscoredTurns(limit = 50) {
       chat: {
         select: {
           id: true,
+          publicId: true,
           title: true,
           type: true,
-          member: { select: { name: true } },
+          company: { select: { name: true } },
         },
       },
     },

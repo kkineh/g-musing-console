@@ -6,7 +6,7 @@
 engine.ts (TypeScript + Zod)     ← 여기를 고친다
     │
     └─ pnpm contract ──▶ openapi.json
-                            ├──▶ 문서 (Scalar)
+                            ├──▶ 문서 (Swagger)
                             └──▶ 목업 (Prism)
 ```
 
@@ -14,7 +14,7 @@ engine.ts (TypeScript + Zod)     ← 여기를 고친다
 
 ```bash
 pnpm contract        # openapi.json 생성
-pnpm contract:docs   # 문서 → localhost:4100/docs.html
+pnpm contract:docs   # 문서 → localhost:4100/
 pnpm contract:mock   # 목업 엔진 → localhost:4000
 ```
 
@@ -58,6 +58,10 @@ function handle(req): z.infer<typeof EngineResponse> {
 
 협의가 끝나면 넣는다.
 
-- 스트리밍 (답변을 조금씩 흘려주기)
+- 스트리밍(SSE) — 엔진은 이미 SSE로 응답하고 `engine.ts`가 받는다. 이벤트는
+  `docs/engine-contract.md`에 있고, `contract/engine.ts`에는 없다
+- `requestId` — `/process`와 `/cancel` 요청에 쓰이고 `engine.ts`의 입력에 있지만,
+  `contract/engine.ts`에는 없다
+- 응답의 `type` — 엔진이 판별한 질의 유형
 - 첨부파일
 - 근거의 `explored` — 탐색했지만 안 쓴 경로
