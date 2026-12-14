@@ -5,6 +5,8 @@ import type { ActionResult } from "@/lib/action-result";
 import { ActionForm, SubmitButton } from "./action-form";
 import { SCORE_CRITERIA, averageOf, type ScoreKey } from "@/lib/scores";
 
+const SCORE_STEPS = Array.from({ length: 11 }, (_, i) => i);
+
 export type ScoreValues = Partial<Record<ScoreKey, number | null>> & {
   note?: string | null;
 };
@@ -58,18 +60,30 @@ export function ScoreForm({
               </div>
 
               <div className="flex items-center gap-3">
-                <input
-                  type="range"
-                  min={0}
-                  max={10}
-                  step={1}
-                  value={off ? 5 : value}
-                  disabled={off}
-                  onChange={(e) =>
-                    setValues((v) => ({ ...v, [c.key]: Number(e.target.value) }))
-                  }
-                  className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-surface-3 accent-[var(--accent)] disabled:opacity-40"
-                />
+                <div
+                  role="radiogroup"
+                  aria-label={`${c.label} 점수`}
+                  className={`flex flex-1 gap-1 ${off ? "opacity-40" : ""}`}
+                >
+                  {SCORE_STEPS.map((n) => (
+                    <label key={n} className="flex-1">
+                      <input
+                        type="radio"
+                        name={`pick-${c.key}`}
+                        value={n}
+                        checked={value === n}
+                        disabled={off}
+                        onChange={() =>
+                          setValues((v) => ({ ...v, [c.key]: n }))
+                        }
+                        className="peer sr-only"
+                      />
+                      <span className="block cursor-pointer rounded-lg border border-line bg-surface-2 py-1.5 text-center font-mono text-label tabular-nums text-text-2 peer-enabled:peer-not-checked:hover:border-gray-node-line peer-enabled:peer-not-checked:hover:text-text peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:font-bold peer-checked:text-accent-deep peer-focus-visible:outline-2 peer-focus-visible:outline-accent-line peer-disabled:cursor-default">
+                        {n}
+                      </span>
+                    </label>
+                  ))}
+                </div>
                 <label className="flex cursor-pointer items-center gap-1.5 text-caption text-text-3">
                   <input
                     type="checkbox"
