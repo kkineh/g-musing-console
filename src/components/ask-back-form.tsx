@@ -3,6 +3,7 @@
 import { useFormStatus } from "react-dom";
 import type { PendingQuestion } from "@/lib/engine";
 import { answerAction } from "@/app/actions";
+import { PendingLabel } from "./action-form";
 
 export function AskBackForm({
   turnId,
@@ -79,7 +80,7 @@ function Submit() {
       disabled={pending}
       className="mt-4 rounded-lg bg-accent px-4 py-2 text-label font-semibold text-on-accent hover:opacity-90 disabled:opacity-60"
     >
-      {pending ? "엔진 처리 중…" : "답하고 이어가기"}
+      <PendingLabel pending={pending}>답하고 이어가기</PendingLabel>
     </button>
   );
 }

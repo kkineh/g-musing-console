@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
+import { PendingLabel } from "./action-form";
 import { useSidebar } from "./sidebar-state";
 
 export type CompanyOption = { id: string; name: string };
@@ -327,7 +328,7 @@ function Submit() {
       disabled={pending}
       className="inline-flex items-center gap-2 rounded-lg bg-accent px-3.5 py-2 text-label font-semibold text-on-accent hover:bg-accent-deep active:scale-[0.98] disabled:opacity-60"
     >
-      {pending ? "엔진 처리 중…" : "보내기"}
+      <PendingLabel pending={pending}>보내기</PendingLabel>
     </button>
   );
 }

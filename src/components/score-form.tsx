@@ -139,7 +139,6 @@ export function ScoreForm({
 function Submit({ label }: { label: string }) {
   return (
     <SubmitButton
-      pendingLabel="저장 중…"
       className="ml-auto rounded-lg bg-accent px-3.5 py-2 text-label font-semibold text-on-accent hover:bg-accent-deep"
     >
       {label}

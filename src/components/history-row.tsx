@@ -7,6 +7,7 @@ import { deleteChatAction, restoreChatAction } from "@/app/history/actions";
 import type { HistoryRow } from "@/lib/chats";
 import { chatTypeLabel } from "@/lib/engine";
 import { chatNo, formatDateTime, formatDuration } from "@/lib/format";
+import { PendingLabel } from "./action-form";
 
 const STATUS_LABEL: Record<HistoryRow["status"], string> = {
   QUEUED: "대기",
@@ -198,7 +199,7 @@ export function HistoryRowCard({
                       disabled={pending}
                       className="rounded-lg bg-danger-soft px-3 py-1.5 text-caption font-medium text-danger disabled:opacity-60"
                     >
-                      {pending ? "삭제 중…" : "삭제"}
+                      <PendingLabel pending={pending}>삭제</PendingLabel>
                     </button>
                     <button
                       type="button"
@@ -239,7 +240,7 @@ export function HistoryRowCard({
                 disabled={pending}
                 className="rounded-lg px-2.5 py-1.5 text-caption text-text-3 hover:bg-surface-3 hover:text-text disabled:opacity-60"
               >
-                {pending ? "복원 중…" : "대화 복원"}
+                <PendingLabel pending={pending}>대화 복원</PendingLabel>
               </button>
               {failed && (
                 <p className="mt-2 text-body-sm text-danger">

@@ -105,7 +105,6 @@ export function LiveTurn({
         <input type="hidden" name="turnId" value={turnId} />
         <input type="hidden" name="chatId" value={chatId} />
         <SubmitButton
-          pendingLabel="취소 중…"
           className="rounded-lg bg-surface-3 px-3.5 py-1.5 text-label font-medium text-text-2 hover:bg-line hover:text-text"
         >
           취소
