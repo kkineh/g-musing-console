@@ -45,14 +45,39 @@ export function ActionForm({
   );
 }
 
-/// ActionForm 안에서 처리 중이면 비활성화하고 문구를 바꾼다.
+/// 처리 중에도 문구 자리를 그대로 두고(투명) 그 위에 스피너를 겹친다. 버튼 폭이 변하지 않는다.
+export function PendingLabel({
+  pending,
+  children,
+}: {
+  pending: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className="relative inline-flex items-center justify-center">
+      <span className={pending ? "invisible" : undefined}>{children}</span>
+      {pending && (
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          aria-hidden
+          className="absolute size-3.5 motion-safe:animate-spin"
+        >
+          <path d="M8 2a6 6 0 1 0 6 6" />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+/// ActionForm 안에서 처리 중이면 비활성화하고 문구 위에 스피너를 보인다.
 export function SubmitButton({
-  pendingLabel,
   className,
   children,
 }: {
-  /// 없으면 처리 중에도 문구를 그대로 두고 비활성만 한다.
-  pendingLabel?: string;
   className: string;
   children: React.ReactNode;
 }) {
@@ -62,9 +87,10 @@ export function SubmitButton({
     <button
       type="submit"
       disabled={pending}
+      aria-busy={pending}
       className={`${className} disabled:opacity-60`}
     >
-      {pending && pendingLabel ? pendingLabel : children}
+      <PendingLabel pending={pending}>{children}</PendingLabel>
     </button>
   );
 }

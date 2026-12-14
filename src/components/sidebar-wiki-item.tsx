@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { WikiCategoryNode } from "@/lib/wiki";
 import { wikiTreeAction } from "@/app/wiki/tree-action";
-import { RAIL_FADE, useSidebar } from "./sidebar-state";
+import { useSidebar } from "./sidebar-state";
 
 const ICON = (
   <>
@@ -102,7 +102,7 @@ export function SidebarWikiItem() {
             {ICON}
           </svg>
           <span
-            className={`whitespace-nowrap ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}
+            className={`whitespace-nowrap ${rail ? "lg:invisible" : ""}`}
           >
             Wiki
           </span>
@@ -114,7 +114,7 @@ export function SidebarWikiItem() {
           aria-expanded={open}
           aria-label={open ? "Wiki 접기" : "Wiki 펼치기"}
           tabIndex={rail ? -1 : undefined}
-          className={`absolute inset-y-0 right-1.5 my-auto grid size-[26px] place-items-center text-text-3 hover:text-text ${RAIL_FADE} ${rail ? "lg:pointer-events-none lg:opacity-0" : ""}`}
+          className={`absolute inset-y-0 right-1.5 my-auto grid size-[26px] place-items-center text-text-3 hover:text-text ${rail ? "lg:invisible" : ""}`}
         >
           <svg
             viewBox="0 0 12 12"

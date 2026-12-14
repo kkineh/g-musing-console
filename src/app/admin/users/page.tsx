@@ -170,7 +170,6 @@ export default async function UsersPage() {
             ))}
           </select>
           <SubmitButton
-            pendingLabel="추가 중…"
             className="rounded-lg bg-accent px-3.5 py-2 text-label font-semibold text-on-accent hover:bg-accent-deep"
           >
             추가

@@ -11,11 +11,13 @@ export function AppShell({
   name,
   role,
   isAdmin,
+  sidebarCollapsed,
 }: {
   children: React.ReactNode;
   name: string;
   role: string;
   isAdmin: boolean;
+  sidebarCollapsed: boolean;
 }) {
   const pathname = usePathname();
   const inAccount = pathname.startsWith("/settings");
@@ -23,7 +25,7 @@ export function AppShell({
   if (pathname === "/login") return <>{children}</>;
 
   return (
-    <SidebarProvider>
+    <SidebarProvider initialCollapsed={sidebarCollapsed}>
       <div className="flex min-h-full">
         {inAccount ? <AccountSidebar /> : <Sidebar isAdmin={isAdmin} />}
         <div className="flex min-h-full min-w-0 flex-1 flex-col">

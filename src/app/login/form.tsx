@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { PendingLabel } from "@/components/action-form";
 import { useFormStatus } from "react-dom";
 import { loginAction } from "./actions";
 
@@ -63,7 +64,7 @@ function Submit() {
       disabled={pending}
       className="mt-5 w-full cursor-pointer rounded-lg bg-accent px-4 py-2.5 text-body-sm font-semibold text-on-accent hover:bg-accent-deep disabled:opacity-60"
     >
-      {pending ? "확인 중…" : "로그인"}
+      <PendingLabel pending={pending}>로그인</PendingLabel>
     </button>
   );
 }

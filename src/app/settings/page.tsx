@@ -34,7 +34,6 @@ export default async function SettingsPage() {
             className="flex-1 rounded-lg border border-line bg-surface-2 px-3 py-2 text-body-sm outline-none focus:outline-2 focus:outline-accent-line"
           />
           <SubmitButton
-            pendingLabel="저장 중…"
             className="cursor-pointer rounded-lg bg-accent px-3.5 py-2 text-label font-semibold text-on-accent hover:bg-accent-deep"
           >
             저장

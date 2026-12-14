@@ -68,7 +68,6 @@ export function WikiEditor({
                   <ActionForm action={restoreRevisionAction} className="ml-auto">
                     <input type="hidden" name="revisionId" value={r.id} />
                     <SubmitButton
-                      pendingLabel="되돌리는 중…"
                       className="cursor-pointer rounded-lg px-2 py-0.5 text-caption text-text-3 hover:bg-surface-3 hover:text-text"
                     >
                       되돌리기
@@ -132,7 +131,6 @@ export function WikiEditor({
           취소
         </button>
         <SubmitButton
-          pendingLabel="저장 중…"
           className="cursor-pointer rounded-lg bg-accent px-3.5 py-2 text-label font-semibold text-on-accent hover:bg-accent-deep"
         >
           저장
