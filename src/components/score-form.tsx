@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useFormStatus } from "react-dom";
+import type { ActionResult } from "@/lib/action-result";
+import { ActionForm, SubmitButton } from "./action-form";
 import { SCORE_CRITERIA, averageOf, type ScoreKey } from "@/lib/scores";
+
+const SCORE_STEPS = Array.from({ length: 11 }, (_, i) => i);
 
 export type ScoreValues = Partial<Record<ScoreKey, number | null>> & {
   note?: string | null;
@@ -18,7 +21,7 @@ export function ScoreForm({
   turnId: number;
   chatId?: number;
   initial?: ScoreValues | null;
-  action: (formData: FormData) => void;
+  action: (formData: FormData) => Promise<ActionResult>;
   submitLabel?: string;
 }) {
   const [values, setValues] = useState<Record<string, number | null>>(() =>
@@ -33,7 +36,7 @@ export function ScoreForm({
   ).length;
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <ActionForm action={action} className="flex flex-col gap-4">
       <input type="hidden" name="turnId" value={turnId} />
       {chatId !== undefined && (
         <input type="hidden" name="chatId" value={chatId} />
@@ -47,29 +50,41 @@ export function ScoreForm({
           return (
             <div key={c.key}>
               <div className="mb-1.5 flex items-baseline gap-2">
-                <span className="text-[13.5px] font-medium text-text">
+                <span className="text-body-sm font-medium text-text">
                   {c.label}
                 </span>
-                <span className="text-[12px] text-text-3">{c.hint}</span>
-                <span className="ml-auto font-mono text-[13px] font-bold tabular-nums text-accent-deep">
-                  {off ? "—" : value}
+                <span className="text-caption text-text-3">{c.hint}</span>
+                <span className="ml-auto font-mono text-label font-bold tabular-nums text-accent-deep">
+                  {off ? "—" : `${value}점`}
                 </span>
               </div>
 
               <div className="flex items-center gap-3">
-                <input
-                  type="range"
-                  min={0}
-                  max={10}
-                  step={1}
-                  value={off ? 5 : value}
-                  disabled={off}
-                  onChange={(e) =>
-                    setValues((v) => ({ ...v, [c.key]: Number(e.target.value) }))
-                  }
-                  className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-surface-3 accent-[var(--accent)] disabled:opacity-40"
-                />
-                <label className="flex cursor-pointer items-center gap-1.5 text-[12px] text-text-3">
+                <div
+                  role="radiogroup"
+                  aria-label={`${c.label} 점수`}
+                  className={`flex flex-1 gap-1 ${off ? "opacity-40" : ""}`}
+                >
+                  {SCORE_STEPS.map((n) => (
+                    <label key={n} className="flex-1">
+                      <input
+                        type="radio"
+                        name={`pick-${c.key}`}
+                        value={n}
+                        checked={value === n}
+                        disabled={off}
+                        onChange={() =>
+                          setValues((v) => ({ ...v, [c.key]: n }))
+                        }
+                        className="peer sr-only"
+                      />
+                      <span className="block cursor-pointer rounded-lg border border-line bg-surface-2 py-1.5 text-center font-mono text-label tabular-nums text-text-2 peer-enabled:peer-not-checked:hover:border-gray-node-line peer-enabled:peer-not-checked:hover:text-text peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:font-bold peer-checked:text-accent-deep peer-focus-visible:outline-2 peer-focus-visible:outline-accent-line peer-disabled:cursor-default">
+                        {n}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                <label className="flex cursor-pointer items-center gap-1.5 text-caption text-text-3">
                   <input
                     type="checkbox"
                     checked={off}
@@ -100,37 +115,34 @@ export function ScoreForm({
         rows={2}
         defaultValue={initial?.note ?? ""}
         placeholder="채점 사유 (선택)"
-        className="w-full resize-none rounded-lg border border-line bg-surface-2 px-3 py-2 text-[13.5px] text-text outline-none placeholder:text-text-3 focus:outline-2 focus:outline-accent-line"
+        className="w-full resize-none rounded-lg border border-line bg-surface-2 px-3 py-2 text-body-sm text-text outline-none placeholder:text-text-3 focus:outline-2 focus:outline-accent-line"
       />
 
       <div className="flex items-center gap-3">
-        <span className="text-[13px] text-text-3">
+        <span className="text-label text-text-3">
           평균{" "}
-          <span className="font-mono text-[15px] font-bold text-accent-deep">
-            {scoredCount ? average.toFixed(1) : "—"}
+          <span className="font-mono text-lead font-bold text-accent-deep">
+            {scoredCount ? `${average.toFixed(1)}점` : "—"}
           </span>
           {scoredCount < SCORE_CRITERIA.length && (
-            <span className="ml-1.5 text-[12px]">
+            <span className="ml-1.5 text-caption">
               {SCORE_CRITERIA.length - scoredCount}개 제외
             </span>
           )}
         </span>
         <Submit label={submitLabel} />
       </div>
-    </form>
+    </ActionForm>
   );
 }
 
 function Submit({ label }: { label: string }) {
-  const { pending } = useFormStatus();
-
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      className="ml-auto rounded-lg bg-accent px-3.5 py-2 text-[13px] font-semibold text-on-accent hover:bg-accent-deep disabled:opacity-60"
+    <SubmitButton
+      pendingLabel="저장 중…"
+      className="ml-auto rounded-lg bg-accent px-3.5 py-2 text-label font-semibold text-on-accent hover:bg-accent-deep"
     >
-      {pending ? "저장 중…" : label}
-    </button>
+      {label}
+    </SubmitButton>
   );
 }

@@ -4,6 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SidebarWikiItem } from "./sidebar-wiki-item";
+import {
+  RAIL_FADE,
+  SidebarFrame,
+  SidebarToggle,
+  useSidebar,
+} from "./sidebar-state";
 import { ThemeToggle } from "./theme-toggle";
 
 const WORKSPACE = [
@@ -28,6 +34,18 @@ const WORKSPACE = [
 
 const ADMIN = [
   {
+    href: "/admin",
+    label: "대시보드",
+    icon: (
+      <>
+        <rect x="2" y="2.5" width="5" height="5" rx="1" />
+        <rect x="9" y="2.5" width="5" height="5" rx="1" />
+        <rect x="2" y="9" width="5" height="4.5" rx="1" />
+        <rect x="9" y="9" width="5" height="4.5" rx="1" />
+      </>
+    ),
+  },
+  {
     href: "/score",
     label: "채점 대기",
     icon: <path d="M3 13.5V9M8 13.5V4.5M13 13.5V7" />,
@@ -45,7 +63,7 @@ const ADMIN = [
     ),
   },
   {
-    href: "/admin/members",
+    href: "/admin/companies",
     label: "회원사 관리",
     icon: (
       <>
@@ -56,57 +74,72 @@ const ADMIN = [
   },
 ];
 
+const EXACT = new Set(["/", "/admin"]);
+
 function isActive(pathname: string, href: string) {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+  return EXACT.has(href) ? pathname === href : pathname.startsWith(href);
 }
 
-export function Sidebar() {
+export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname();
+  const { rail } = useSidebar();
 
   return (
-    <aside className="sticky top-0 flex h-screen w-[236px] shrink-0 flex-col border-r border-line-soft bg-surface">
-      <Link
-        href="/"
-        className="flex h-[52px] shrink-0 items-center gap-2.5 border-b border-line-soft px-[18px]"
-      >
-        <Image
-          src="/logo.svg"
-          alt="musing"
-          width={23}
-          height={22}
-          priority
-          className="logo-light shrink-0"
-        />
-        <Image
-          src="/logo-dark.svg"
-          alt="musing"
-          width={23}
-          height={22}
-          priority
-          className="logo-dark shrink-0"
-        />
-        <span className="text-[14.5px] font-bold tracking-[-0.01em]">
-          musing
+    <SidebarFrame>
+      <div className="flex h-[52px] shrink-0 items-center border-b border-line-soft pr-[14.5px] pl-[18px]">
+        <Link
+          href="/"
+          tabIndex={rail ? -1 : undefined}
+          className="flex items-center gap-2.5"
+        >
+          <Image
+            src="/logo.svg"
+            alt="musing"
+            width={23}
+            height={22}
+            priority
+            className="logo-light shrink-0"
+          />
+          <Image
+            src="/logo-dark.svg"
+            alt="musing"
+            width={23}
+            height={22}
+            priority
+            className="logo-dark shrink-0"
+          />
+          <span
+            className={`text-body font-bold tracking-[-0.01em] ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}
+          >
+            musing
+          </span>
+        </Link>
+        <span className={`ml-auto ${RAIL_FADE} ${rail ? "lg:invisible lg:opacity-0" : ""}`}>
+          <SidebarToggle />
         </span>
-      </Link>
+      </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4">
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">
         <div>
-          <div className="mb-1.5 px-2.5 text-[10.5px] font-bold tracking-[0.05em] text-text-3 uppercase">
+          <div
+            className={`mb-1.5 px-2.5 text-micro font-bold tracking-[0.05em] text-text-3 uppercase ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}
+          >
             워크스페이스
           </div>
           <NavItems items={WORKSPACE} pathname={pathname} />
           <SidebarWikiItem />
         </div>
-        <div className="mt-5">
-          <NavGroup label="관리" items={ADMIN} pathname={pathname} />
-        </div>
+        {isAdmin && (
+          <div className="mt-5">
+            <NavGroup label="관리" items={ADMIN} pathname={pathname} />
+          </div>
+        )}
       </nav>
 
-      <div className="flex shrink-0 items-center border-t border-line-soft px-3 py-2.5">
+      <div className="flex shrink-0 items-center border-t border-line-soft px-[14.5px] py-2.5">
         <ThemeToggle />
       </div>
-    </aside>
+    </SidebarFrame>
   );
 }
 
@@ -119,9 +152,12 @@ function NavGroup({
   items: { href: string; label: string; icon: React.ReactNode }[];
   pathname: string;
 }) {
+  const { rail } = useSidebar();
   return (
     <div>
-      <div className="mb-1.5 px-2.5 text-[10.5px] font-bold tracking-[0.05em] text-text-3 uppercase">
+      <div
+        className={`mb-1.5 px-2.5 text-micro font-bold tracking-[0.05em] text-text-3 uppercase ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}
+      >
         {label}
       </div>
       <NavItems items={items} pathname={pathname} />
@@ -129,13 +165,14 @@ function NavGroup({
   );
 }
 
-function NavItems({
+export function NavItems({
   items,
   pathname,
 }: {
   items: { href: string; label: string; icon: React.ReactNode }[];
   pathname: string;
 }) {
+  const { rail } = useSidebar();
   return (
     <>
       {items.map((item) => {
@@ -145,11 +182,12 @@ function NavItems({
             key={item.href}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            className={
+            aria-label={item.label}
+            className={`mb-[1px] flex items-center gap-2.5 overflow-hidden rounded-lg px-2.5 py-[7px] text-body-sm w-full sidebar-motion ${rail ? "lg:w-9" : ""} ${
               active
-                ? "mb-[1px] flex items-center gap-2.5 rounded-lg bg-accent-soft px-2.5 py-[7px] text-[13.5px] font-semibold text-accent-deep"
-                : "mb-[1px] flex items-center gap-2.5 rounded-lg px-2.5 py-[7px] text-[13.5px] font-medium text-text-2 hover:bg-surface-3 hover:text-text"
-            }
+                ? "bg-accent-soft font-semibold text-accent-deep"
+                : "font-medium text-text-2 hover:bg-surface-3 hover:text-text"
+            }`}
           >
             <svg
               viewBox="0 0 16 16"
@@ -160,7 +198,9 @@ function NavItems({
             >
               {item.icon}
             </svg>
-            {item.label}
+            <span className={`whitespace-nowrap ${RAIL_FADE} ${rail ? "lg:opacity-0" : ""}`}>
+              {item.label}
+            </span>
           </Link>
         );
       })}
